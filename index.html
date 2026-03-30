@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔮 梅花易数算卦</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .time-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .time-display h3 {
+            margin-bottom: 10px;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-section {
+            display: none;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+        }
+        
+        .result-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .gua-display {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .gua-symbol {
+            font-size: 80px;
+            margin: 20px 0;
+        }
+        
+        .gua-name {
+            font-size: 2em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .gua-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .gua-detail {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .gua-detail-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .gua-detail-value {
+            color: #333;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .interpretation {
+            background: linear-gradient(135deg, #fff5f5 0%, #f0fff4 100%);
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            margin-top: 20px;
+        }
+        
+        .interpretation h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .interpretation p {
+            color: #333;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+        
+        .question-display {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-style: italic;
+            color: #666;
+        }
+        
+        .disclaimer {
+            margin-top: 30px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 10px;
+            color: #856404;
+            font-size: 0.9em;
+            text-align: center;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .gua-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .gua-symbol {
+                font-size: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔮 梅花易数算卦</h1>
+        <p class="subtitle">心诚则灵 · 顺势而为</p>
+        
+        <div class="time-display">
+            <h3>📅 当前时间</h3>
+            <div id="currentTime"></div>
+            <div id="shichen" style="margin-top: 10px; font-size: 1.2em;"></div>
+        </div>
+        
+        <div class="input-section">
+            <label for="question">🙏 请输入您的问题</label>
+            <textarea id="question" placeholder="心中默念问题后输入，例如：&#10;我最近的工作运势如何？&#10;这段感情会有结果吗？&#10;这个投资项目可行吗？"></textarea>
+        </div>
+        
+        <button class="btn" onclick="divinate()">🔮 开始起卦</button>
+        
+        <div class="result-section" id="resultSection">
+            <div class="gua-display">
+                <h3>卦象</h3>
+                <div class="gua-symbol" id="guaSymbol"></div>
+                <div class="gua-name" id="guaName"></div>
+                <div class="gua-details">
+                    <div class="gua-detail">
+                        <div class="gua-detail-label">上卦</div>
+                        <div class="gua-detail-value" id="upperGua"></div>
+                    </div>
+                    <div class="gua-detail">
+                        <div class="gua-detail-label">下卦</div>
+                        <div class="gua-detail-value" id="lowerGua"></div>
+                    </div>
+                    <div class="gua-detail">
+                        <div class="gua-detail-label">动爻</div>
+                        <div class="gua-detail-value" id="movingLine"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="interpretation">
+                <h3>📖 卦象解读</h3>
+                <p id="interpretation"></p>
+            </div>
+            
+            <div class="question-display">
+                <strong>❓ 您的问题：</strong>
+                <span id="questionDisplay"></span>
+            </div>
+            
+            <div class="disclaimer">
+                ⚠️ 温馨提示：本程序仅供娱乐参考，请勿迷信。<br>
+                人生掌握在自己手中，努力才是最重要的！
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 八卦信息
+        const BAGUA = {
+            1: { name: "乾", symbol: "☰", element: "天", nature: "刚健" },
+            2: { name: "兑", symbol: "☱", element: "泽", nature: "喜悦" },
+            3: { name: "离", symbol: "☲", element: "火", nature: "光明" },
+            4: { name: "震", symbol: "☳", element: "雷", nature: "震动" },
+            5: { name: "巽", symbol: "☴", element: "风", nature: "顺从" },
+            6: { name: "坎", symbol: "☵", element: "水", nature: "险陷" },
+            7: { name: "艮", symbol: "☶", element: "山", nature: "停止" },
+            8: { name: "坤", symbol: "☷", element: "地", nature: "柔顺" }
+        };
+        
+        // 六十四卦名称
+        const HEXAGRAM_NAMES = {
+            "乾乾": "乾为天", "兑兑": "兑为泽", "离离": "离为火", "震震": "震为雷",
+            "巽巽": "巽为风", "坎坎": "坎为水", "艮艮": "艮为山", "坤坤": "坤为地",
+            "乾兑": "天泽履", "乾离": "天火同人", "乾震": "天雷无妄", "乾巽": "天风姤",
+            "乾坎": "天水讼", "乾艮": "天山遁", "乾坤": "天地否",
+            "兑乾": "泽天夬", "兑离": "泽火革", "兑震": "泽雷随", "兑巽": "泽风大过",
+            "兑坎": "泽水困", "兑艮": "泽山咸", "兑坤": "泽地萃",
+            "离乾": "火天大有", "离兑": "火泽睽", "离震": "火雷噬嗑", "离巽": "风火鼎",
+            "离坎": "火水未济", "离艮": "火山旅", "离坤": "火地晋",
+            "震乾": "雷天大壮", "震兑": "雷泽归妹", "震离": "雷火丰", "震巽": "雷风恒",
+            "震坎": "雷水解", "震艮": "雷山小过", "震坤": "雷地豫",
+            "巽乾": "风天小畜", "巽兑": "风泽中孚", "巽离": "风火家人", "巽震": "风雷益",
+            "巽坎": "风水涣", "巽艮": "风山渐", "巽坤": "风地观",
+            "坎乾": "水天需", "坎兑": "水泽节", "坎离": "水火既济", "坎震": "水雷屯",
+            "坎巽": "水风井", "坎艮": "水山蹇", "坎坤": "水地比",
+            "艮乾": "山天大畜", "艮兑": "山泽损", "艮离": "山火贲", "艮震": "山雷颐",
+            "艮巽": "山风蛊", "艮坎": "山水蒙", "艮坤": "山地剥",
+            "坤乾": "地天泰", "坤兑": "地泽临", "坤离": "地火明夷", "坤震": "地雷复",
+            "坤巽": "地风升", "坤坎": "地水师", "坤艮": "地山谦"
+        };
+        
+        // 卦象解读
+        const INTERPRETATIONS = {
+            "乾为天": "大吉之卦。天道刚健，万物始创。宜积极进取，但不可过于刚强。",
+            "坤为地": "吉卦。地道柔顺，承载万物。宜守正待时，以柔克刚。",
+            "水天需": "中吉。等待时机，不可轻进。耐心筹备，终有所成。",
+            "天水讼": "凶卦。争执口舌，宜和解退让。不可逞强好胜。",
+            "地天泰": "大吉。天地交泰，万物通顺。诸事亨通，宜把握良机。",
+            "天地否": "凶卦。天地不交，闭塞不通。宜守静待时，不可妄动。",
+            "火天大有": "大吉。如日中天，收获丰盛。宜广施恩德，不可骄傲。",
+            "天火同人": "吉卦。与人同心，众志成城。宜团结协作，共谋发展。",
+            "山天大畜": "吉卦。积蓄力量，待时而动。宜学习进修，厚积薄发。",
+            "天山遁": "小凶。退避隐忍，等待时机。宜收敛锋芒，不可强求。",
+            "雷天大壮": "中吉。声势浩大，进展迅速。宜谨慎行事，不可冒进。",
+            "天雷无妄": "中平。顺其自然，不可妄为。宜守正安分，避免意外。",
+            "风天小畜": "小吉。小有积蓄，力量尚弱。宜耐心等待，不可急躁。",
+            "天风姤": "小凶。不期而遇，需谨慎对待。宜防小人，不可轻信。",
+            "水地比": "吉卦。亲密相助，众志成城。宜团结合作，共图大业。",
+            "地水师": "中平。兴师动众，需谨慎用兵。宜慎重决策，不可轻率。",
+            "地火明夷": "凶卦。光明受损，处境艰难。宜隐忍待时，不可硬抗。",
+            "火地晋": "吉卦。旭日东升，步步高升。宜积极进取，把握机遇。",
+            "雷地豫": "吉卦。欢乐祥和，顺时而动。宜把握良机，不可懈怠。",
+            "地雷复": "吉卦。冬去春来，万物复苏。宜重新开始，把握新生。",
+            "风地观": "中平。观察等待，了解情况。宜审慎思考，不可盲动。",
+            "地风升": "吉卦。循序渐进，步步高升。宜稳步前进，不可急躁。",
+            "泽地萃": "吉卦。人才荟萃，众志成城。宜广纳贤才，共同发展。",
+            "地泽临": "吉卦。亲临指导，事半功倍。宜主动出击，把握主动。",
+            "山风蛊": "凶卦。积弊已久，需要改革。宜革故鼎新，不可因循。",
+            "风山渐": "吉卦。循序渐进，水到渠成。宜稳步发展，不可冒进。",
+            "天泽履": "中平。如履薄冰，需谨慎行事。宜小心谨慎，不可大意。",
+            "泽天夬": "中吉。决断时刻，当机立断。宜果断行动，不可犹豫。",
+            "泽火革": "吉卦。革故鼎新，与时俱进。宜改革创新，不可守旧。",
+            "火泽睽": "小凶。意见相左，需要沟通。宜求同存异，不可固执。",
+            "雷泽归妹": "凶卦。名分不正，难以长久。宜端正态度，不可苟且。",
+            "泽雷随": "吉卦。随遇而安，顺势而为。宜灵活变通，不可固执。",
+            "山泽损": "中平。损失一些，换取更大。宜舍小取大，不可贪心。",
+            "泽山咸": "吉卦。感应相通，情意相投。宜真诚相待，不可虚伪。",
+            "泽水困": "凶卦。困顿艰难，需要突破。宜寻求变化，不可坐以待毙。",
+            "水泽节": "中平。节制约束，适可而止。宜把握分寸，不可过度。",
+            "水雷屯": "凶卦。初生艰难，需要耐心。宜积蓄力量，不可冒进。",
+            "雷水解": "吉卦。困难解除，豁然开朗。宜把握机会，不可错过。",
+            "风雷益": "吉卦。增益进步，日新月异。宜积极进取，不可懈怠。",
+            "雷风恒": "吉卦。持之以恒，终有所成。宜坚持不懈，不可半途而废。",
+            "雷火丰": "大吉。丰收盛大有成就。宜把握良机，不可骄傲。",
+            "火山旅": "小凶。漂泊不定，需要安定。宜寻求稳定，不可浮躁。",
+            "火雷噬嗑": "中平。需要决断，消除障碍。宜果断处理，不可拖延。",
+            "山火贲": "小吉。文饰美化，注重外表。宜内外兼修，不可虚荣。",
+            "风火鼎": "吉卦。鼎新革故，成就大业。宜改革创新，不可守旧。",
+            "风火家人": "吉卦。家庭和睦，万事兴旺。宜重视家庭，团结一心。",
+            "风水涣": "中平。涣散人心，需要凝聚。宜团结一心，不可分裂。",
+            "水风井": "中平。井养不穷，需要挖掘。宜深入探索，不可浅尝。",
+            "雷山小过": "小凶。小有过错，需要改正。宜谨慎行事，不可大意。",
+            "山雷颐": "中平。颐养身心，需要调养。宜注意休息，不可过度。",
+            "水火既济": "吉卦。大功告成，需要守成。宜保持现状，不可冒进。",
+            "火水未济": "中平。尚未成功，需要努力。宜继续奋斗，不可放弃。",
+            "山水蒙": "凶卦。蒙昧不明，需要启蒙。宜学习求知，不可自满。",
+            "水山蹇": "凶卦。艰难险阻，需要克服。宜寻求帮助，不可硬抗。",
+            "山地剥": "凶卦。剥落衰败，需要重建。宜重新规划，不可固执。",
+            "风泽中孚": "吉卦。诚信为本，感化他人。宜以诚待人，不可虚伪。",
+            "地山谦": "吉卦。谦虚谨慎，受益良多。宜低调行事，不可骄傲。"
+        };
+        
+        // 更新当前时间
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+            document.getElementById('currentTime').textContent = timeStr;
+            
+            // 计算时辰
+            const hour = now.getHours();
+            let shichen = "";
+            if (hour >= 23 || hour < 1) shichen = "子时";
+            else if (hour < 3) shichen = "丑时";
+            else if (hour < 5) shichen = "寅时";
+            else if (hour < 7) shichen = "卯时";
+            else if (hour < 9) shichen = "辰时";
+            else if (hour < 11) shichen = "巳时";
+            else if (hour < 13) shichen = "午时";
+            else if (hour < 15) shichen = "未时";
+            else if (hour < 17) shichen = "申时";
+            else if (hour < 19) shichen = "酉时";
+            else if (hour < 21) shichen = "戌时";
+            else shichen = "亥时";
+            
+            document.getElementById('shichen').textContent = "🕐 " + shichen;
+        }
+        
+        // 起卦
+        function divinate() {
+            const question = document.getElementById('question').value.trim();
+            if (!question) {
+                alert('请先输入您的问题～');
+                return;
+            }
+            
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            const hour = now.getHours();
+            
+            // 梅花易数起卦
+            let upperGuaNum = (year + month + day) % 8;
+            if (upperGuaNum === 0) upperGuaNum = 8;
+            
+            let lowerGuaNum = (year + month + day + hour) % 8;
+            if (lowerGuaNum === 0) lowerGuaNum = 8;
+            
+            let movingLine = (year + month + day + hour) % 6;
+            if (movingLine === 0) movingLine = 6;
+            
+            const upperGua = BAGUA[upperGuaNum];
+            const lowerGua = BAGUA[lowerGuaNum];
+            
+            // 获取卦名
+            const key = upperGua.name + lowerGua.name;
+            const hexagramName = HEXAGRAM_NAMES[key] || "未知卦";
+            
+            // 获取解读
+            let interpretation = INTERPRETATIONS[hexagramName] || 
+                "此卦象较为特殊，需要结合具体情况分析。建议您保持平和心态，顺势而为。";
+            
+            // 根据问题类型给出更具体的建议
+            if (question.includes("工作") || question.includes("事业") || question.includes("职业")) {
+                interpretation = "【事业运势】" + interpretation + " 在工作方面，建议您根据实际情况灵活应对。";
+            } else if (question.includes("感情") || question.includes("婚姻") || question.includes("恋爱")) {
+                interpretation = "【感情运势】" + interpretation + " 在感情方面，真诚相待最重要。";
+            } else if (question.includes("财运") || question.includes("钱财") || question.includes("投资")) {
+                interpretation = "【财运运势】" + interpretation + " 在财运方面，建议谨慎理财，不可贪心。";
+            } else if (question.includes("健康") || question.includes("身体")) {
+                interpretation = "【健康运势】" + interpretation + " 在健康方面，注意休息，保持良好心态。";
+            } else if (question.includes("考试") || question.includes("学习")) {
+                interpretation = "【学业运势】" + interpretation + " 在学习方面，努力付出会有回报。";
+            } else {
+                interpretation = "【综合运势】" + interpretation;
+            }
+            
+            // 显示结果
+            document.getElementById('guaSymbol').textContent = upperGua.symbol + lowerGua.symbol;
+            document.getElementById('guaName').textContent = hexagramName;
+            document.getElementById('upperGua').textContent = `${upperGua.symbol} ${upperGua.name}（${upperGua.element}）`;
+            document.getElementById('lowerGua').textContent = `${lowerGua.symbol} ${lowerGua.name}（${lowerGua.element}）`;
+            document.getElementById('movingLine').textContent = `第${movingLine}爻`;
+            document.getElementById('interpretation').textContent = interpretation;
+            document.getElementById('questionDisplay').textContent = question;
+            
+            document.getElementById('resultSection').classList.add('show');
+            
+            // 滚动到结果
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 初始化
+        updateTime();
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+</html>
